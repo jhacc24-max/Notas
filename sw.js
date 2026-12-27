@@ -1,9 +1,9 @@
 // Service worker: precache del "app shell" (funciona sin conexión) + actualización por versión.
-const VERSION = 'v1.8.1';
+const VERSION = 'v1.9.0';
 const CACHE = `notas-${VERSION}`;
 const CDN = 'notas-cdn'; // fuera de la versión: no se vuelve a descargar el motor en cada actualización
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/tokens.css', 'css/base.css',
+  './', 'index.html', 'manifest.webmanifest', 'css/tokens.css', 'css/base.css', 'vendor/micro.css', 'vendor/micro.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png',
   'js/main.js', 'js/config.js', 'js/app-services.js',
   'js/core/util.js', 'js/core/events.js', 'js/core/icons.js',
