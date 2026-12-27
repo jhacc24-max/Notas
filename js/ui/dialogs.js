@@ -4,17 +4,43 @@ import { on } from '../core/events.js';
 
 const root = () => document.getElementById('overlay');
 
+// 10 Preparar el foco (vendor/micro.css): con un diálogo abierto, la app de fondo se encoge y se apaga.
+const fondo = () => document.getElementById('app');
+const pintarFondo = () => fondo()?.classList.toggle('mi-atras', !!root().querySelector('.scrim:not(.sheet-wrap)'));
+
 function mountScrim(inner, { sheet = false, dismiss = true, onClose } = {}) {
   const el = document.createElement('div');
   el.className = `scrim ${sheet ? 'sheet-wrap' : ''}`;
   el.innerHTML = inner;
-  const close = (v) => { el.remove(); document.removeEventListener('keydown', onKey); onClose?.(v); };
+  const antes = document.activeElement; // al cerrar, el foco vuelve al botón que abrió el diálogo
+  const close = (v) => {
+    el.remove(); document.removeEventListener('keydown', onKey); pintarFondo();
+    if (antes?.isConnected && !root().querySelector('.scrim')) antes.focus?.({ preventScroll: true });
+    onClose?.(v);
+  };
   const onKey = (e) => e.key === 'Escape' && dismiss && close(undefined);
   document.addEventListener('keydown', onKey);
   el.addEventListener('click', (e) => { if (e.target === el && dismiss) close(undefined); });
   root().appendChild(el);
+  pintarFondo();
   el.querySelector('input, textarea, button')?.focus?.({ preventScroll: true });
   return { el, close };
+}
+
+/** 24 Sacudida de error: el campo tiembla, queda marcado y dice por qué (texto, nunca HTML). */
+function rechazar(input, texto) {
+  let m = document.getElementById(input.id + '-err');
+  if (!m) {
+    m = document.createElement('small');
+    m.className = 'err-msg'; m.id = input.id + '-err'; m.setAttribute('role', 'alert');
+    input.after(m);
+  }
+  m.textContent = texto;
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', m.id);
+  window.MI?.shake(input);
+  input.focus();
+  input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); m.textContent = ''; }, { once: true });
 }
 
 /** Confirmación. Resuelve true/false. */
@@ -35,8 +61,8 @@ export function confirmDialog({ title, text = '', ok = 'Aceptar', cancel = 'Canc
 export function menuSheet({ title = '', items }) {
   return new Promise((resolve) => {
     const { el, close } = mountScrim(`
-      <div class="sheet" role="menu">${title ? `<h2>${esc(title)}</h2>` : ''}
-        ${items.map((it) => `<button class="menu-item ${it.danger ? 'danger' : ''}" data-id="${it.id}" role="menuitem">${it.icon ? icon(it.icon) : ''}${esc(it.label)}</button>`).join('')}
+      <div class="sheet" role="menu" data-mi="borde">${title ? `<h2>${esc(title)}</h2>` : ''}
+        ${items.map((it) => `<button class="menu-item mi-press ${it.danger ? 'danger' : ''}" data-id="${it.id}" role="menuitem">${it.icon ? icon(it.icon) : ''}${esc(it.label)}</button>`).join('')}
       </div>`, { sheet: true, onClose: resolve });
     el.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => close(b.dataset.id)));
   });
@@ -79,7 +105,7 @@ export function reminderDialog({ at, withGoogle, push, googleReady, onConnect, c
       const t = new Date(input.value).getTime();
       e.currentTarget.href = calendarLink.replace(/dates=[^&]*/, '') + `&dates=${fmtG(t)}/${fmtG(t + 900000)}`;
     });
-    el.querySelector('[data-ok]').onclick = () => { if (input.value) close({ at: new Date(input.value).getTime() }); };
+    el.querySelector('[data-ok]').onclick = () => { if (input.value) close({ at: new Date(input.value).getTime() }); else rechazar(input, 'Elige la fecha y la hora.'); };
   });
 }
 const fmtG = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
@@ -126,10 +152,10 @@ export function quickAddDialog({ mode, dayMs, defaultAt }) {
         ${isRem ? '' : '<div class="field"><label for="qa-text">Texto (opcional)</label><textarea id="qa-text" rows="3"></textarea></div>'}
         <div class="field"><label for="qa-at">${isRem ? 'Fecha y hora' : 'Hora'}</label><input id="qa-at" type="${isRem ? 'datetime-local' : 'time'}" value="${isRem ? toLocalInput(at) : toLocalInput(at).slice(11)}"></div>
         <div class="chips" style="padding:0" role="group" aria-label="Prioridad">
-          ${[['high', 'Alta'], ['medium', 'Media'], ['low', 'Baja']].map(([id, l]) => `<button class="chip p-${id}" data-prio="${id}" aria-pressed="${id === prio}"><i class="dot"></i>${l}</button>`).join('')}
+          ${[['high', 'Alta'], ['medium', 'Media'], ['low', 'Baja']].map(([id, l]) => `<button class="chip mi-press p-${id}" data-prio="${id}" aria-pressed="${id === prio}"><i class="dot"></i>${l}</button>`).join('')}
         </div>
         <div class="chips" style="padding:0" role="group" aria-label="Tipo">
-          ${[['personal', 'Personal'], ['hospital', 'Hospital']].map(([id, l]) => `<button class="chip kchip k-${id}" data-kind="${id}" aria-pressed="false"><i class="dot"></i>${l}</button>`).join('')}
+          ${[['personal', 'Personal'], ['hospital', 'Hospital']].map(([id, l]) => `<button class="chip mi-press kchip k-${id}" data-kind="${id}" aria-pressed="false"><i class="dot"></i>${l}</button>`).join('')}
         </div>
         <div class="actions"><button class="btn text" data-cancel>Cancelar</button><button class="btn filled" data-ok>Guardar</button></div>
       </div>`, { onClose: resolve });
@@ -145,8 +171,8 @@ export function quickAddDialog({ mode, dayMs, defaultAt }) {
     el.querySelector('[data-ok]').onclick = () => {
       const title = el.querySelector('#qa-title').value.trim();
       const v = el.querySelector('#qa-at').value;
-      if (!title && isRem) { el.querySelector('#qa-title').focus(); return; }
-      if (!v) return;
+      if (!title && isRem) { rechazar(el.querySelector('#qa-title'), 'Escribe qué quieres recordar.'); return; }
+      if (!v) { rechazar(el.querySelector('#qa-at'), isRem ? 'Elige la fecha y la hora.' : 'Elige la hora.'); return; }
       const when = isRem ? new Date(v).getTime()
         : new Date(day.getFullYear(), day.getMonth(), day.getDate(), +v.slice(0, 2), +v.slice(3, 5)).getTime();
       close({ title, text: el.querySelector('#qa-text')?.value.trim() ?? '', at: when, priority: prio, kind });
@@ -177,7 +203,7 @@ export function termDialog({ selected }) {
     el.querySelector('[data-cancel]').onclick = () => close(undefined);
     el.querySelector('[data-ok]').onclick = () => {
       const term = input.value.trim();
-      if (!term) return input.focus();
+      if (!term) return rechazar(input, 'Escribe la palabra o el término.');
       close({ term, fixAlways: el.querySelector('#td-always').checked, replaceHere: el.querySelector('#td-replace').checked });
     };
   });

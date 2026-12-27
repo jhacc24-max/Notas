@@ -19,6 +19,11 @@ export async function deleteNotes(ids) {
   });
   if (!ok) return false;
   for (const id of ids) { const n = Notes.get(id); if (n?.reminder?.taskId) clearReminder(n); }
+  // 20 Colapso al eliminar: las tarjetas visibles se cierran antes de pasar a la papelera.
+  if (window.MI) {
+    const cards = ids.map((id) => document.querySelector(`#view .card[data-id="${CSS.escape(id)}"]`)).filter(Boolean);
+    await Promise.all(cards.map((c) => MI.remove(c, cards.length > 3)));
+  }
   await Notes.trash(ids);
   toast(one ? 'Nota movida a la papelera' : `${ids.length} notas movidas a la papelera`, {
     action: 'Deshacer', onAction: () => Notes.restore(ids),

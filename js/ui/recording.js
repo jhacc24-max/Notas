@@ -40,7 +40,7 @@ export async function startRecordingFlow() {
     <div class="rec-time" id="rec-time" aria-live="off">0:00</div>
     <div class="rec-orb" id="rec-orb"><button class="stopbtn" id="rec-stop" aria-label="Detener grabación">${icon('stop')}</button></div>
     <p class="rec-hint">Toca el botón para detener</p>
-    <div class="rec-live selectable" id="rec-live" aria-live="polite"></div>
+    <div class="rec-live selectable" id="rec-live" aria-live="polite" data-mi="borde"></div>
     <p class="rec-hint" style="margin-bottom:16px">${esc(hint)}</p>
     <button class="btn text" id="rec-cancel">Cancelar</button>`;
   document.body.appendChild(el);
@@ -51,7 +51,11 @@ export async function startRecordingFlow() {
 
   if (engine === 'webspeech' && online) { // modo en vivo (experimental): puede chocar con la grabación en algunos Android
     live = createLiveRecognizer({
-      onUpdate: (f, i) => { $('rec-live').innerHTML = `${esc(f)} <span class="interim">${esc(i)}</span>`; },
+      onUpdate: (f, i) => {
+        const live = $('rec-live');
+        live.innerHTML = `${esc(f)} <span class="interim">${esc(i)}</span>`;
+        live.scrollTop = live.scrollHeight; // muestra lo último dicho; 39 desvanece el borde de arriba si hay más texto
+      },
       onError: (code) => {
         if (code === 'not-allowed' || code === 'service-not-allowed') toast('El reconocimiento de voz no tiene permiso.');
         else if (code === 'audio-capture') toast('El micrófono no se puede compartir con el reconocimiento en vivo; se guardará el audio.');
