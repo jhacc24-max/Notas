@@ -116,6 +116,8 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-full); background: var(--md-surface-c-highest); font: var(--t-label-m); }
 .badge.pending { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
 .badge.err { background: var(--md-error-container); color: var(--md-on-error-container); }
+/* Esquinas concéntricas: insignia de 20 (radio 10) con ruedita de 12 (radio 6) → 10 − 6 = 4 */
+.badge:has(> .spinner:first-child) { padding-left: 4px; }
 .card .selbox { position: absolute; top: 12px; right: 12px; color: var(--md-primary); }
 
 /* Barra de selección */
@@ -125,16 +127,20 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .selbar .iconbtn { color: inherit; }
 
 /* Búsqueda */
-.searchbar { margin: 4px 16px 12px; height: 56px; border-radius: var(--r-full); background: var(--md-surface-c-high); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; }
+.searchbar { margin: 4px 16px 12px; height: 56px; border-radius: var(--r-full); background: var(--md-surface-c-high); display: flex; align-items: center; gap: 8px;
+  /* Esquinas concéntricas: barra de 56 (radio 28) y botón borrar de 48 (radio 24) → separación 28 − 24 = 4 */
+  padding: 0 4px 0 16px; }
 .searchbar input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: var(--t-body-l); outline: none; }
 .searchbar .ic { color: var(--md-on-surface-variant); }
 
 /* Inicio */
-.hero { margin: 4px 16px 8px; padding: 20px; border-radius: var(--r-xl); background: var(--md-primary-container); color: var(--md-on-primary-container); display: flex; flex-direction: column; gap: 12px; }
+/* Esquinas concéntricas: botón «Nueva nota» de 56 (radio 28) a 20 del borde → radio 28 + 20 */
+.hero { margin: 4px 16px 8px; padding: 20px; border-radius: calc(28px + 20px); background: var(--md-primary-container); color: var(--md-on-primary-container); display: flex; flex-direction: column; gap: 12px; }
 .hero h2 { font: var(--t-headline); }
 .hero p { font: var(--t-body-m); opacity: .85; }
 .hero .btn { align-self: flex-start; background: var(--md-primary); color: var(--md-on-primary); }
-.banner { margin: 4px 16px 8px; padding: 12px 16px; border-radius: var(--r-m); background: var(--md-tertiary-container); color: var(--md-on-tertiary-container);
+/* Esquinas concéntricas: botón de 40 (radio 20) a 12 del borde arriba y a la derecha → radio 20 + 12 */
+.banner { margin: 4px 16px 8px; padding: 12px 12px 12px 16px; border-radius: calc(20px + 12px); background: var(--md-tertiary-container); color: var(--md-on-tertiary-container);
   display: flex; align-items: center; gap: 12px; font: var(--t-body-m); }
 .banner > span { flex: 1; }
 .banner .btn { min-height: 40px; padding: 0 14px; }
@@ -147,7 +153,8 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 #overlay { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
 .scrim { position: fixed; inset: 0; background: var(--md-scrim); pointer-events: auto; animation: fade var(--d-med) var(--ease); display: grid; place-items: center; padding: 24px; z-index: 50; }
 @keyframes fade { from { opacity: 0; } }
-.dialog { background: var(--md-surface-c-high); border-radius: var(--r-xl); padding: 24px; width: min(100%, 360px); display: flex; flex-direction: column; gap: 16px; box-shadow: var(--e3); animation: dlg var(--d-med) var(--ease); max-height: 90vh; overflow-y: auto; }
+/* Esquinas concéntricas: botón relleno de 48 (radio 24) en la esquina, a 24 del borde → radio 24 + 24 */
+.dialog { background: var(--md-surface-c-high); border-radius: calc(24px + 24px); padding: 24px; width: min(100%, 360px); display: flex; flex-direction: column; gap: 16px; box-shadow: var(--e3); animation: dlg var(--d-med) var(--ease); max-height: 90vh; overflow-y: auto; }
 @keyframes dlg { from { opacity: 0; transform: scale(.9); } }
 .dialog h2 { font: var(--t-headline); font-size: 1.5rem; line-height: 2rem; }
 .dialog p { font: var(--t-body-m); color: var(--md-on-surface-variant); }
@@ -188,6 +195,8 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .settings-group .field { padding: 4px 16px; }
 .note-info { margin: 8px 16px; padding: 12px 16px; border-radius: var(--r-m); background: var(--md-surface-c); font: var(--t-body-m); color: var(--md-on-surface-variant); }
 .note-info b { color: var(--md-on-surface); }
+/* Esquinas concéntricas: cuando termina en un botón de 48 (radio 24), relleno 16 abajo y a la izquierda → radio 24 + 16 */
+.note-info:has(> .btn:last-child) { padding-bottom: 16px; border-radius: calc(24px + 16px); }
 .seg { display: flex; border: 1px solid var(--md-outline); border-radius: var(--r-full); overflow: hidden; margin: 4px 16px; }
 .seg button { flex: 1; min-height: 40px; font: var(--t-label-l); color: var(--md-on-surface-variant); }
 .seg button[aria-pressed='true'] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
@@ -197,6 +206,8 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .rec-screen { position: fixed; inset: 0; z-index: 40; background: var(--md-surface); display: flex; flex-direction: column; align-items: center; padding: calc(var(--safe-t) + 24px) 24px calc(var(--safe-b) + 32px);
   animation: viewIn var(--d-med) var(--ease); max-width: 720px; margin: 0 auto; }
 .rec-status { display: inline-flex; align-items: center; gap: 8px; font: var(--t-label-l); color: var(--rec); background: color-mix(in srgb, var(--rec) 14%, transparent); padding: 6px 14px; border-radius: var(--r-full); }
+/* Esquinas concéntricas: píldora de 32 (radio 16); punto de 10 (radio 5) → 16 − 5 = 11; ruedita de 14 (radio 7) → 9 */
+.rec-status { padding-left: 11px; } .rec-status:has(.spinner) { padding-left: 9px; }
 .rec-status .dot { background: var(--rec); animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 .rec-time { font: 300 4rem/1 var(--font); letter-spacing: -1px; margin: 24px 0 8px; font-variant-numeric: tabular-nums; }
@@ -239,7 +250,8 @@ textarea.transcript { width: 100%; resize: vertical; color: inherit; outline: 2p
 @keyframes savedpulse { 40% { transform: scale(1.04); box-shadow: 0 0 0 8px color-mix(in srgb, var(--md-primary) 25%, transparent); } }
 
 /* Reproductor */
-.player { background: var(--md-surface-c); border-radius: var(--r-l); padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 4px; }
+/* Esquinas concéntricas: botón reproducir de 56 (radio 28) a 12 del borde → radio 28 + 12 */
+.player { background: var(--md-surface-c); border-radius: calc(28px + 12px); padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 4px; }
 .player-row { display: flex; align-items: center; gap: 4px; }
 .player .play { width: 56px; height: 56px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); display: grid; place-items: center; flex: none; transition: transform var(--d-short); }
 .player .play:active { transform: scale(.92); }
@@ -315,7 +327,8 @@ textarea.transcript { width: 100%; resize: vertical; color: inherit; outline: 2p
 /* Tipos (Personal / Hospital) con color */
 .k-personal { --kc: var(--k-personal); } .k-hospital { --kc: var(--k-hospital); }
 .card.k-personal, .card.k-hospital { border-left: 5px solid var(--kc); }
-.kbadge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: var(--r-full); font: var(--t-label-m); color: var(--kc);
+/* Esquinas concéntricas: insignia de 20 (radio 10) con punto de 10 (radio 5) → 10 − 5 = 5 a la izquierda */
+.kbadge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 5px; border-radius: var(--r-full); font: var(--t-label-m); color: var(--kc);
   background: color-mix(in srgb, var(--kc) 16%, transparent); font-weight: 600; }
 .kbadge .dot, .fchip .dot.k-personal, .fchip .dot.k-hospital { background: var(--kc); }
 .chip.kchip .dot { color: var(--kc); }
