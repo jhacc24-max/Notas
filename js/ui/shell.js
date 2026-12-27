@@ -6,6 +6,7 @@ import { startRecordingFlow } from './recording.js';
 import * as Notes from '../notes/notes.js';
 import { shareUI, deleteNotes, pickPriority, pickKind } from './actions.js';
 import { toast } from './dialogs.js';
+import { tip } from './components.js';
 import { syncNoteChange } from '../reminders/service.js';
 
 // Quinto elemento del menú, en el centro: grabar una nota de voz (id 'rec').
@@ -23,13 +24,13 @@ export function buildShell() {
     bar.hidden = !sel.active;
     if (!sel.active) { bar.innerHTML = ''; return; }
     bar.innerHTML = `
-      <button class="iconbtn" data-s="close" aria-label="Cancelar selección">${icon('close')}</button>
-      <h1>${sel.ids.size} seleccionada${sel.ids.size === 1 ? '' : 's'}</h1>
-      <button class="iconbtn" data-s="share" aria-label="Compartir">${icon('share')}</button>
-      <button class="iconbtn" data-s="done" aria-label="Marcar como realizadas">${icon('checkCircle')}</button>
-      <button class="iconbtn" data-s="prio" aria-label="Cambiar prioridad">${icon('flag')}</button>
-      <button class="iconbtn" data-s="kind" aria-label="Cambiar tipo">${icon('label')}</button>
-      <button class="iconbtn" data-s="del" aria-label="Eliminar">${icon('delete')}</button>`;
+      <button class="iconbtn" data-s="close" aria-label="Cancelar selección"${tip('Cancelar selección')}>${icon('close')}</button>
+      <h1 class="mi-num">${sel.ids.size} seleccionada${sel.ids.size === 1 ? '' : 's'}</h1>
+      <button class="iconbtn" data-s="share" aria-label="Compartir"${tip('Compartir')}>${icon('share')}</button>
+      <button class="iconbtn" data-s="done" aria-label="Marcar como realizadas"${tip('Marcar como realizadas')}>${icon('checkCircle')}</button>
+      <button class="iconbtn" data-s="prio" aria-label="Cambiar prioridad"${tip('Cambiar prioridad')}>${icon('flag')}</button>
+      <button class="iconbtn" data-s="kind" aria-label="Cambiar tipo"${tip('Cambiar tipo')}>${icon('label')}</button>
+      <button class="iconbtn" data-s="del" aria-label="Eliminar"${tip('Eliminar')}>${icon('delete')}</button>`;
   };
   on('selection:changed', paint);
   bar.addEventListener('click', async (e) => {

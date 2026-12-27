@@ -1,5 +1,6 @@
 import { icon } from '../core/icons.js';
 import { fmtDuration } from '../core/util.js';
+import { tip } from './components.js';
 
 /**
  * Reproductor de audio reutilizable. Monta en `host` y devuelve { destroy, pause }.
@@ -17,18 +18,19 @@ export function mountPlayer(host, blob, knownDuration = 0) {
   host.innerHTML = `
     <div class="player" role="group" aria-label="Reproductor de audio">
       <div class="player-row">
-        <button class="play" data-p="play" aria-label="Reproducir">${icon('play')}</button>
-        <button class="iconbtn" data-p="back" aria-label="Retroceder 10 segundos">${icon('rew')}</button>
+        <button class="play" data-p="play" aria-label="Reproducir">${icon('play', 'mi-optico')}</button>
+        <button class="iconbtn" data-p="back" aria-label="Retroceder 10 segundos"${tip('Retroceder 10 segundos')}>${icon('rew')}</button>
         <input type="range" data-p="seek" min="0" max="1000" value="0" step="1" aria-label="Posición del audio">
-        <button class="iconbtn" data-p="fwd" aria-label="Avanzar 10 segundos">${icon('fwd')}</button>
+        <button class="iconbtn" data-p="fwd" aria-label="Avanzar 10 segundos"${tip('Avanzar 10 segundos')}>${icon('fwd')}</button>
       </div>
       <div class="times"><span data-p="cur">0:00</span><span data-p="dur">${fmtDuration(dur)}</span></div>
-      <div class="vol"><button class="iconbtn" data-p="mute" aria-label="Silenciar">${icon('volume')}</button>
+      <div class="vol"><button class="iconbtn" data-p="mute" aria-label="Silenciar"${tip('Silenciar')}>${icon('volume')}</button>
         <input type="range" data-p="vol" min="0" max="1" step="0.05" value="${audio.volume}" aria-label="Volumen"></div>
     </div>`;
   const q = (k) => host.querySelector(`[data-p=${k}]`);
   const D = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : dur);
-  const paintPlay = () => { q('play').innerHTML = icon(audio.paused ? 'play' : 'pause'); q('play').setAttribute('aria-label', audio.paused ? 'Reproducir' : 'Pausar'); };
+  // 36 Alineación óptica: el triángulo de «reproducir» se corre un poco a la derecha para verse centrado.
+  const paintPlay = () => { q('play').innerHTML = audio.paused ? icon('play', 'mi-optico') : icon('pause'); q('play').setAttribute('aria-label', audio.paused ? 'Reproducir' : 'Pausar'); };
   const paintTime = () => {
     const d = D();
     q('cur').textContent = fmtDuration(audio.currentTime);
