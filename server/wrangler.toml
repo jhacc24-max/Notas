@@ -2,9 +2,16 @@ name = "notas-transcribe"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 
-# Secretos (no van en este archivo):
+# Secretos (no van en este archivo). Sin ellos el proxy rechaza todo (falla cerrado):
 #   npx wrangler secret put OPENAI_API_KEY
-#   npx wrangler secret put APP_TOKEN
+#   npx wrangler secret put APP_TOKEN      # mínimo 24 caracteres, ej.: openssl rand -base64 32
 [vars]
-ALLOWED_ORIGIN = "https://TU_USUARIO.github.io"
+# Origen exacto de la app (sin ruta ni barra final). Varios: separados por coma. "*" no se acepta.
+ALLOWED_ORIGIN = "https://jhacc24-max.github.io"
 MODEL = "whisper-1"
+
+# Opcional y recomendado: límite de pedidos por IP (gratis en Workers). Quita los # para activarlo.
+# [[ratelimits]]
+# name = "RATE_LIMITER"
+# namespace_id = "1001"
+# simple = { limit = 20, period = 60 }

@@ -47,10 +47,11 @@ Por defecto la app transcribe **en el propio teléfono** con Whisper (transforme
 ```bash
 cd server
 npx wrangler secret put OPENAI_API_KEY   # tu clave (solo vive en el servidor)
-npx wrangler secret put APP_TOKEN        # una contraseña larga; también en Ajustes → Opciones avanzadas
-# edita ALLOWED_ORIGIN (y UPSTREAM_URL/MODEL si usas Groq) en wrangler.toml
+npx wrangler secret put APP_TOKEN        # mínimo 24 caracteres (openssl rand -base64 32); también en Ajustes → Opciones avanzadas
+# revisa ALLOWED_ORIGIN (origen exacto de la app, sin "*") y UPSTREAM_URL/MODEL si usas Groq, en wrangler.toml
 npx wrangler deploy
 ```
+El proxy **falla cerrado**: si falta `OPENAI_API_KEY`, `APP_TOKEN` (o es corto) o `ALLOWED_ORIGIN`, rechaza todo. Solo atiende pedidos que traen la cabecera `Origin` exacta de la app **y** el token correcto. Opcional: activa el límite de pedidos por IP en `wrangler.toml`. Pruebas del proxy: `npm run test:proxy`.
 
 ## Recordatorios gratis, sin Google (recomendado)
 
