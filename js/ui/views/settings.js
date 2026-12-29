@@ -33,7 +33,7 @@ function asrStatus() {
 const ENGINE_CHOICES = { auto: 'Automático (recomendado)', local: 'En el teléfono (gratis)', whisper: 'Nube: Groq o mi servidor', webspeech: 'Navegador en vivo (experimental)' };
 function pickField(id, label, value, hint = '', hintId = '') {
   return `<div class="field"><label id="pl-${id}">${esc(label)}</label>
-    <button class="select-btn" data-pick="${id}" aria-haspopup="listbox" aria-labelledby="pl-${id}"><span>${esc(value)}</span>${icon('down')}</button>
+    <button class="select-btn mi-press" data-pick="${id}" aria-haspopup="listbox" aria-labelledby="pl-${id}"><span>${esc(value)}</span>${icon('down')}</button>
     ${hint ? `<small ${hintId ? `id="${hintId}"` : ''}>${esc(hint)}</small>` : ''}</div>`;
 }
 const THEMES = { system: 'Igual que el teléfono', light: 'Claro', dark: 'Oscuro' };
@@ -64,7 +64,7 @@ export default {
           <div style="padding:8px 16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn filled" data-act="save-groq">Guardar y probar</button>${s.groqKey ? '<button class="btn outlined" data-act="rm-groq">Quitar clave</button>' : ''}</div>
           ${pickField('model', 'Calidad del motor gratuito', `${MODELS[modelKey()].label} (~${MODELS[modelKey()].mb} MB)${modelReady(modelKey()) ? ' · descargado' : ''}`, '«Alta precisión» reconoce mejor los términos médicos pero tarda más y ocupa más.')}
           ${pickField('lang', 'Idioma / variante', `Español (${LANGS.find(([c]) => c === s.language)?.[1] ?? s.language})`)}
-          <button class="adv-toggle" data-adv="tx" aria-expanded="${adv.tx}">Opciones avanzadas ${icon(adv.tx ? 'left' : 'right')}</button>
+          <button class="adv-toggle mi-press" data-adv="tx" aria-expanded="${adv.tx}">Opciones avanzadas ${icon(adv.tx ? 'left' : 'right')}</button>
           <div class="adv-body" ${adv.tx ? '' : 'hidden'}>
             ${pickField('engine', 'Motor', ENGINE_CHOICES[s.engine] ?? 'Automático', `En uso ahora: ${ENGINE_NAMES[resolveEngine()]}`, 's-engine-note')}
             <div class="field"><label for="s-endpoint">URL de tu servidor de transcripción (opcional)</label>
@@ -119,7 +119,7 @@ export default {
           : `<p class="note-info">Conecta tu cuenta para que los recordatorios aparezcan en Google Calendar y Google Tasks. Se abrirá la ventana normal de Google: eliges tu cuenta, entras con tu usuario y contraseña y pulsas «Permitir».</p>
             <div style="padding:0 16px"><button class="btn filled big" data-act="g-on">Conectar con Google</button></div>`)
           : '<p class="note-info">Google todavía no está configurado en esta app (lo hace una sola vez quien la publica; ver README). Mientras tanto los recordatorios funcionan dentro de la app y con Google Calendar manual/.ics.</p>'}
-          <button class="adv-toggle" data-adv="g" aria-expanded="${adv.g}">Opciones avanzadas ${icon(adv.g ? 'left' : 'right')}</button>
+          <button class="adv-toggle mi-press" data-adv="g" aria-expanded="${adv.g}">Opciones avanzadas ${icon(adv.g ? 'left' : 'right')}</button>
           <div class="adv-body" ${adv.g ? '' : 'hidden'}>
             <div class="field"><label for="s-gid">Client ID de OAuth (Google Cloud)</label>
               <input id="s-gid" placeholder="xxxx.apps.googleusercontent.com" value="${esc(s.googleClientId)}" autocomplete="off"><small>Es público; nunca pegues un «client secret».</small></div>
@@ -184,14 +184,23 @@ export default {
           const key = $('s-groq').value.trim();
           await setSetting('groqKey', key);
           if (!key) { toast('Clave quitada'); render(); break; }
-          toast('Comprobando la clave…');
+          // 27 Estado dentro del botón: «Comprobando…» → «Clave válida» o «No válida», sin perder el botón de vista.
+          const probar = async () => {
+            let r;
+            try { r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${key}` } }); }
+            catch { throw new Error('Clave guardada, pero no se pudo comprobar (¿sin Internet?)'); }
+            if (!r.ok) throw new Error(r.status === 401 ? 'La clave no es válida' : `Groq respondió ${r.status}`);
+          };
           try {
-            const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${key}` } });
-            toast(r.ok ? 'Clave válida ✅ La transcripción usará Groq' : r.status === 401 ? 'La clave no es válida' : `Groq respondió ${r.status}`);
-          } catch { toast('Clave guardada, pero no se pudo comprobar (¿sin Internet?)'); }
-          render(); break;
+            await (window.MI ? MI.estado(b, probar, { cargando: 'Comprobando…', listo: 'Clave válida', error: 'No se pudo' }) : probar());
+            toast('Clave válida ✅ La transcripción usará Groq');
+          } catch (err) { toast(err.message); }
+          setTimeout(render, window.MI ? 1700 : 0); break;
         }
-        case 'ntfy-test': try { await sendTestNtfy(); toast('Aviso enviado: míralo en la app ntfy'); } catch (err) { toast(err.message); } break;
+        case 'ntfy-test': try {
+          await (window.MI ? MI.estado(b, sendTestNtfy, { cargando: 'Enviando…', listo: 'Enviado', error: 'No se envió' }) : sendTestNtfy());
+          toast('Aviso enviado: míralo en la app ntfy');
+        } catch (err) { toast(err.message); } break;
         case 'ntfy-copy': try { await navigator.clipboard.writeText(allSettings().ntfyTopic); toast('Tema copiado'); } catch { toast(allSettings().ntfyTopic); } break;
         case 'rm-groq': await setSetting('groqKey', ''); toast('Clave quitada'); render(); break;
         case 'asr-dl': prepareModel(modelKey()).catch((err) => toast(`No se pudo descargar: ${err.message}`)); break;

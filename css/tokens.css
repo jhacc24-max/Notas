@@ -36,6 +36,9 @@
   --d-short: 150ms; --d-med: 250ms; --d-long: 350ms;
   --nav-h: 80px; --bar-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  /* Puente para vendor/micro.css: usa los roles de esta paleta (cambian solos en modo oscuro) */
+  --color-primary: var(--md-primary); --color-error: var(--md-error); --color-success: var(--p-low);
+  --color-text: var(--md-on-surface); --color-surface: var(--md-surface-c-high); --color-border: var(--md-outline-variant);
 }
 
 @media (prefers-color-scheme: dark) {

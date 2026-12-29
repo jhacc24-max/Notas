@@ -24,10 +24,12 @@ export default {
     render();
     root.addEventListener('click', async (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
-      const id = e.target.closest('.card')?.dataset.id;
+      const card = e.target.closest('.card'), id = card?.dataset.id;
+      // 20 Colapso al eliminar: la tarjeta se desvanece y el hueco se cierra antes de redibujar la lista.
+      const colapsar = () => (window.MI && card ? MI.remove(card) : Promise.resolve());
       if (act === 'back') history.length > 1 ? history.back() : navigate('/');
-      if (act === 'restore') { await Notes.restore([id]); toast('Nota restaurada'); }
-      if (act === 'purge' && await confirmDialog({ title: '¿Eliminar definitivamente?', text: 'No se podrá recuperar.', ok: 'Eliminar', danger: true })) await Notes.purge([id]);
+      if (act === 'restore') { await colapsar(); await Notes.restore([id]); toast('Nota restaurada'); }
+      if (act === 'purge' && await confirmDialog({ title: '¿Eliminar definitivamente?', text: 'No se podrá recuperar.', ok: 'Eliminar', danger: true })) { await colapsar(); await Notes.purge([id]); }
       if (act === 'empty' && await confirmDialog({ title: '¿Vaciar la papelera?', text: 'Se eliminarán definitivamente todas las notas.', ok: 'Vaciar', danger: true })) await Notes.emptyTrash();
     });
     return { update: render };

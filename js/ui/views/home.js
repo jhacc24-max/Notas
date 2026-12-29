@@ -54,9 +54,9 @@ export default {
           <button class="btn big" data-act="rec">${icon('mic')} Nueva nota</button>
         </div>
         <div class="stats">
-          <a class="stat" href="#/list?s=pending" style="text-decoration:none;color:inherit"><b>${pending.length}</b><span>Pendientes</span></a>
-          <a class="stat" href="#/list?p=high" style="text-decoration:none;color:inherit"><b>${act.filter((n) => !n.done && n.priority === 'high').length}</b><span>Prioridad alta</span></a>
-          <a class="stat" href="#/list?f=fav" style="text-decoration:none;color:inherit"><b>${Notes.favorites().length}</b><span>Favoritas</span></a>
+          <a class="stat mi-press" href="#/list?s=pending" style="text-decoration:none;color:inherit"><b class="mi-num">${pending.length}</b><span>Pendientes</span></a>
+          <a class="stat mi-press" href="#/list?p=high" style="text-decoration:none;color:inherit"><b class="mi-num">${act.filter((n) => !n.done && n.priority === 'high').length}</b><span>Prioridad alta</span></a>
+          <a class="stat mi-press" href="#/list?f=fav" style="text-decoration:none;color:inherit"><b class="mi-num">${Notes.favorites().length}</b><span>Favoritas</span></a>
         </div>
         ${filterBar(F, ['kind'])}
         ${section('h-upcoming', 'Próximos recordatorios', upcoming.slice(0, 5), upcoming.length, '<a class="btn text" href="#/calendar">Calendario</a>')}

@@ -17,7 +17,7 @@ export const makeListView = ({ title, source, emptyIcon, emptyText, back = false
       root.innerHTML = `
         ${appBar({ title, large: true, back })}
         ${filterBar(f, KEYS)}
-        <p class="nav-hint">${list.length} de ${base.length} nota${base.length === 1 ? '' : 's'}</p>
+        <p class="nav-hint mi-num">${list.length} de ${base.length} nota${base.length === 1 ? '' : 's'}</p>
         ${list.length ? cardList(list, { selecting: sel.active, selectedIds: sel.ids }) : emptyState(emptyIcon, emptyText, base.length ? 'Prueba a quitar algún filtro.' : '')}`;
     };
     render();

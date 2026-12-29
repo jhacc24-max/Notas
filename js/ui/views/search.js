@@ -1,5 +1,5 @@
 import * as Notes from '../../notes/notes.js';
-import { appBar, cardList, emptyState, filterBar, bindFilters } from '../components.js';
+import { appBar, cardList, emptyState, filterBar, bindFilters, tip } from '../components.js';
 import { bindCards, sel } from '../selection.js';
 import { icon } from '../../core/icons.js';
 import { debounce, esc } from '../../core/util.js';
@@ -20,7 +20,7 @@ export default {
       ${appBar({ title: 'Buscar', large: true })}
       <div class="searchbar" role="search">${icon('search')}
         <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="Título, texto o contenido…" autocomplete="off" aria-label="Buscar notas" value="${esc(lastQuery)}">
-        <button class="iconbtn" data-act="clear" aria-label="Borrar búsqueda">${icon('close')}</button>
+        <button class="iconbtn" data-act="clear" aria-label="Borrar búsqueda"${tip('Borrar búsqueda')}>${icon('close')}</button>
       </div>
       <div id="fbar"></div>
       <div id="results"></div>`;
@@ -30,7 +30,7 @@ export default {
       if (!lastQuery) { out.innerHTML = emptyState('search', 'Escribe para buscar', 'Busca en títulos y en el texto transcrito, ej. «levodopa».'); return; }
       const res = applyFilters(Notes.search(lastQuery));
       out.innerHTML = res.length
-        ? `<p class="nav-hint">${res.length} resultado${res.length > 1 ? 's' : ''}</p>${cardList(res, { query: lastQuery, selecting: sel.active, selectedIds: sel.ids })}`
+        ? `<p class="nav-hint mi-num">${res.length} resultado${res.length > 1 ? 's' : ''}</p>${cardList(res, { query: lastQuery, selecting: sel.active, selectedIds: sel.ids })}`
         : emptyState('search', 'Sin resultados', `Nada coincide con «${lastQuery}».`);
     };
     const drawBar = () => { root.querySelector('#fbar').innerHTML = filterBar(F, KEYS); };

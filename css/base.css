@@ -385,3 +385,14 @@ body:has(#view .fbar) .snackbar { bottom: calc(var(--nav-h) + var(--safe-b) + 72
 #selbar h1 { flex: 1; text-align: center; }
 body:has(#selbar:not([hidden])) .snackbar { bottom: calc(var(--nav-h) + var(--safe-b) + 16px); z-index: 61; }
 body:has(#selbar:not([hidden])) .fbar { z-index: 5; }
+
+/* Micro-interacciones (vendor/micro.css) ajustadas a esta app */
+/* 26 Botón que se hunde: conserva el cambio de fondo propio de cada control */
+.chip.mi-press, .fchip.mi-press, .cal-cell.mi-press { transition: background var(--d-short), transform var(--mi-toque) var(--mi-luz); }
+.status-toggle.mi-press { transition: background var(--d-med), transform var(--mi-toque) var(--mi-luz); }
+/* 24 Sacudida de error: el mensaje en texto y la línea del campo en el color de error */
+.field small.err-msg { color: var(--md-error); }
+.field small.err-msg:empty { display: none; }
+.field [aria-invalid='true'], .field [aria-invalid='true']:focus { border-bottom-color: var(--md-error); }
+/* 27 Estado dentro del botón: mientras trabaja se lee entero (la app atenúa los botones desactivados) */
+.btn.mi-estado[disabled] { opacity: 1; }

@@ -1,6 +1,6 @@
 // Calendario: vistas Mes y Semana, títulos por día, filtros, gestos y alta rápida de nota/recordatorio.
 import * as Notes from '../../notes/notes.js';
-import { appBar, filterBar, bindFilters } from '../components.js';
+import { appBar, filterBar, bindFilters, tip } from '../components.js';
 import { groupByDay, monthGrid, effectiveDate } from '../../calendar/calendar.js';
 import { dayKey, esc, fmtDay, fmtMonth, fmtTime, startOfDay } from '../../core/util.js';
 import { icon } from '../../core/icons.js';
@@ -28,7 +28,7 @@ const visible = () => Notes.active().filter((n) =>
   && (st.kind === 'all' || (st.kind === 'none' ? !n.kind : n.kind === st.kind)));
 
 const agendaItem = (n) => `
-  <button class="agenda-item ${n.done ? 'done' : ''} ${n.kind ? 'k-' + n.kind : ''}" data-id="${n.id}">
+  <button class="agenda-item mi-press ${n.done ? 'done' : ''} ${n.kind ? 'k-' + n.kind : ''}" data-id="${n.id}">
     <time>${fmtTime(effectiveDate(n))}</time><span class="t">${esc(n.title)}</span>
     <span class="p-${n.priority}" title="Prioridad"><i class="dot"></i></span>${n.reminder ? icon('bell') : ''}${n.favorite ? `<span style="color:var(--star)">${icon('star')}</span>` : ''}
   </button>`;
@@ -53,9 +53,9 @@ export default {
             ${cells.map((d) => {
               if (!d) return '<div></div>';
               const k = dayKey(d.getTime()), list = groups.get(k) || [];
-              return `<button class="cal-cell ${k === today ? 'today' : ''} ${k === st.selected ? 'sel' : ''}" data-day="${k}"
+              return `<button class="cal-cell mi-press ${k === today ? 'today' : ''} ${k === st.selected ? 'sel' : ''}" data-day="${k}"
                 aria-label="${fmtDay(d.getTime())}${list.length ? `, ${list.length} notas` : ''}" aria-pressed="${k === st.selected}">
-                <span class="num">${d.getDate()}</span>
+                <span class="num mi-num">${d.getDate()}</span>
                 ${list.slice(0, 2).map((n) => `<span class="ev p-bg-${n.priority} ${n.kind ? 'k-' + n.kind : ''} ${n.done ? 'done' : ''}">${esc(n.title)}</span>`).join('')}
                 ${list.length > 2 ? `<span class="more">+${list.length - 2}</span>` : ''}</button>`;
             }).join('')}
@@ -72,7 +72,7 @@ export default {
         ${appBar({ title: 'Calendario', large: true, actions: '<button class="btn text" data-act="today">Hoy</button>' })}
         ${filterBar(st, KEYS)}
         <div class="cal">
-          <div class="cal-head"><button class="iconbtn" data-act="prev" aria-label="Anterior">${icon('left')}</button><h2>${title}</h2><button class="iconbtn" data-act="next" aria-label="Siguiente">${icon('right')}</button></div>
+          <div class="cal-head"><button class="iconbtn" data-act="prev" aria-label="Anterior"${tip(st.mode === 'month' ? 'Mes anterior' : 'Semana anterior')}>${icon('left')}</button><h2>${title}</h2><button class="iconbtn" data-act="next" aria-label="Siguiente"${tip(st.mode === 'month' ? 'Mes siguiente' : 'Semana siguiente')}>${icon('right')}</button></div>
           <div class="cal-body ${dir ? 'slide-' + dir : ''}" id="cal-body">${body}</div>
           <p class="nav-hint">Desliza ← → para cambiar de ${st.mode === 'month' ? 'mes' : 'semana'}</p>
         </div>`;

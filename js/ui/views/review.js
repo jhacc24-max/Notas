@@ -1,6 +1,6 @@
 // Revisión de la transcripción tras grabar: texto, reproductor, edición manual y guardado.
 import * as Notes from '../../notes/notes.js';
-import { appBar } from '../components.js';
+import { appBar, tip } from '../components.js';
 import { getDraft, patchDraft, clearDraft, restoreDraft } from '../draft.js';
 import { mountPlayer } from '../player.js';
 import { navigate } from '../router.js';
@@ -68,14 +68,14 @@ export default {
           ${note ? `<div class="note-info">${icon('info', '')} ${esc(note)}${d.status === 'error' ? ' <button class="btn text" data-act="retry">Reintentar</button>' : ''}</div>` : ''}
           <div class="label-row" style="margin-top:4px"><span>Detalles</span></div>
           <div class="opts">
-            <button class="status-toggle ${m.done ? 'done' : ''}" data-act="opt-done" aria-pressed="${m.done}">
+            <button class="status-toggle mi-press ${m.done ? 'done' : ''}" data-act="opt-done" aria-pressed="${m.done}">
               ${icon(m.done ? 'checkCircle' : 'circle')}<span>${m.done ? 'Realizada' : 'Pendiente'}</span></button>
             <div class="chips" style="padding:0" role="group" aria-label="Tipo">${kindChips(m.kind)}</div>
             <div class="chips" style="padding:0" role="group" aria-label="Prioridad">${prioChips(m.priority)}
-              <button class="chip ${m.favorite ? 'sel' : ''}" data-act="opt-fav" aria-pressed="${m.favorite}">${icon(m.favorite ? 'star' : 'starO')}Favorita</button></div>
+              <button class="chip mi-press ${m.favorite ? 'sel' : ''}" data-act="opt-fav" aria-pressed="${m.favorite}">${icon(m.favorite ? 'star' : 'starO')}Favorita</button></div>
             ${m.reminderAt
               ? `<div class="reminder-row">${icon('bell')}<div class="grow"><b>${fmtDateTime(m.reminderAt)}</b>Recordatorio</div>
-                  <button class="btn text" data-act="opt-reminder">Cambiar</button><button class="iconbtn" data-act="opt-reminder-rm" aria-label="Quitar recordatorio">${icon('close')}</button></div>`
+                  <button class="btn text" data-act="opt-reminder">Cambiar</button><button class="iconbtn" data-act="opt-reminder-rm" aria-label="Quitar recordatorio"${tip('Quitar recordatorio')}>${icon('close')}</button></div>`
               : `<button class="btn tonal" data-act="opt-reminder" style="align-self:flex-start">${icon('bell')} Añadir recordatorio</button>`}
           </div>
           <div id="player-host"></div>

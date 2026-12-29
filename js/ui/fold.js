@@ -12,7 +12,7 @@ const store = (id, open) => { try { localStorage.setItem(key(id), open ? '1' : '
 export function foldHead(id, title, { count, def = true, extra = '' } = {}) {
   const open = isOpen(id, def);
   return `<div class="section-head fold-row"><button class="fold-head" data-fold="${id}" aria-expanded="${open}">
-    <h2>${title}${count != null ? ` <span class="count">${count}</span>` : ''}</h2>${icon('down', 'chev')}</button>${extra}</div>`;
+    <h2>${title}${count != null ? ` <span class="count mi-num">${count}</span>` : ''}</h2>${icon('down', 'chev')}</button>${extra}</div>`;
 }
 export const foldBodyStart = (id, def = true) => `<div class="fold-body" data-fold-body="${id}" ${isOpen(id, def) ? '' : 'hidden'}>`;
 export const foldSection = (id, title, body, opts = {}) =>

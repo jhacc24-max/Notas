@@ -1,6 +1,6 @@
 // Vista de nota: lectura amplia, pantalla completa, edición, audio, recordatorio y gestos laterales.
 import * as Notes from '../../notes/notes.js';
-import { appBar, iconBtn, prioChips, statusBadge, kindChips, kindBadge } from '../components.js';
+import { appBar, iconBtn, prioChips, statusBadge, kindChips, kindBadge, tip } from '../components.js';
 import { mountPlayer } from '../player.js';
 import { getNavContext, navigate } from '../router.js';
 import { deleteNotes, shareUI, reminderUI, syncNoteChange } from '../actions.js';
@@ -39,18 +39,18 @@ export default {
             + iconBtn('more', 'more', 'Más opciones'),
         })}
         <div class="reader ${fullscreen ? 'reader-full' : ''}" id="reader">
-          ${fullscreen ? `<button class="iconbtn" data-act="fs" style="position:fixed;top:calc(var(--safe-t) + 8px);right:8px;background:var(--md-surface-c-high)" aria-label="Salir de pantalla completa">${icon('fullscreenExit')}</button>` : ''}
+          ${fullscreen ? `<button class="iconbtn" data-act="fs" style="position:fixed;top:calc(var(--safe-t) + 8px);right:8px;background:var(--md-surface-c-high)" aria-label="Salir de pantalla completa"${tip('Salir de pantalla completa')}>${icon('fullscreenExit')}</button>` : ''}
           <div class="page" style="${fullscreen ? 'padding:0' : ''}">
             ${editing ? `<input class="title-input" id="f-title" value="${esc(n.title)}" aria-label="Título" placeholder="Título">`
               : `<h2 class="note-title">${esc(n.title)}</h2>`}
             <div class="meta-line"><span>${fmtDateLong(n.createdAt)} · ${fmtTime(n.createdAt)}</span>${n.kind ? kindBadge(n.kind) : ''}${n.category && !editing ? `<span class="badge">${esc(n.category)}</span>` : ''}${statusBadge(n)}</div>
             ${fullscreen ? '' : `
-            <button class="status-toggle ${n.done ? 'done' : ''}" data-act="done" aria-pressed="${n.done}">
+            <button class="status-toggle mi-press ${n.done ? 'done' : ''}" data-act="done" aria-pressed="${n.done}">
               ${icon(n.done ? 'checkCircle' : 'circle')}<span>${n.done ? 'Realizada' : 'Pendiente'}</span></button>
             <div class="chips" style="padding:0" role="group" aria-label="Prioridad">${prioChips(n.priority)}</div>
             <div class="chips" style="padding:0" role="group" aria-label="Tipo">${kindChips(n.kind)}</div>
             ${rem ? `<div class="reminder-row">${icon('bell')}<div class="grow"><b>${fmtDateTime(rem.at)}</b>${rem.taskId ? 'Sincronizado con Google Tasks' : 'Recordatorio activo'}</div>
-              <button class="btn text" data-act="reminder">Cambiar</button><button class="iconbtn" data-act="rm-reminder" aria-label="Eliminar recordatorio">${icon('close')}</button></div>`
+              <button class="btn text" data-act="reminder">Cambiar</button><button class="iconbtn" data-act="rm-reminder" aria-label="Eliminar recordatorio"${tip('Eliminar recordatorio')}>${icon('close')}</button></div>`
               : `<button class="btn tonal" data-act="reminder" style="align-self:flex-start">${icon('bell')} Añadir recordatorio</button>`}`}
             ${editing ? `<div class="field"><label for="f-cat">Categoría (opcional)</label><input id="f-cat" value="${esc(n.category)}" placeholder="Ej.: Consulta, Medicación…" list="cats"></div>
               <datalist id="cats">${[...new Set(Notes.active().map((x) => x.category).filter(Boolean))].map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
@@ -60,7 +60,7 @@ export default {
               ${navigator.onLine && getSetting('transcriptionEndpoint') ? '<button class="btn text" data-act="transcribe">Transcribir ahora</button>' : 'Se hará al haber conexión y servicio configurado.'}</div>` : ''}
             ${n.transcriptStatus === 'processing' ? `<div class="processing"><span class="spinner"></span>Transcribiendo…</div>` : ''}
             ${fullscreen ? '' : '<div id="player-host"></div>'}
-            ${fullscreen ? '' : `<p class="nav-hint">${idx >= 0 && ctx.length > 1 ? `${idx + 1} / ${ctx.length} · desliza ← → para cambiar de nota` : ''}</p>`}
+            ${fullscreen ? '' : `<p class="nav-hint mi-num">${idx >= 0 && ctx.length > 1 ? `${idx + 1} / ${ctx.length} · desliza ← → para cambiar de nota` : ''}</p>`}
           </div>
         </div>`;
       const slot = root.querySelector('#player-host');

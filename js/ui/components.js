@@ -11,14 +11,18 @@ export const PRIORITIES = [
 ];
 export const prioLabel = (p) => PRIORITIES.find((x) => x.id === p)?.label ?? '';
 
+// 25 Información emergente (vendor/micro.js): solo con mouse; en táctil saldría al tocar y taparía el botón.
+const HOVER = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+export const tip = (label) => (HOVER ? ` data-mi-tip="${esc(label)}"` : '');
+
 export const appBar = ({ title, back = false, actions = '', large = false } = {}) => `
   <header class="appbar ${large ? 'large' : ''}">
-    ${back ? `<button class="iconbtn" data-act="back" aria-label="Volver">${icon('back')}</button>` : ''}
+    ${back ? `<button class="iconbtn" data-act="back" aria-label="Volver"${tip('Volver')}>${icon('back')}</button>` : ''}
     <h1>${esc(title)}</h1>${actions}
   </header>`;
 
 export const iconBtn = (act, ic, label, extra = '') =>
-  `<button class="iconbtn ${extra}" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}">${icon(ic)}</button>`;
+  `<button class="iconbtn ${extra}" data-act="${act}" aria-label="${esc(label)}"${tip(label)}>${icon(ic)}</button>`;
 
 export function statusBadge(n) {
   if (n.transcriptStatus === 'pending') return `<span class="badge pending" title="Se transcribirá al haber conexión">${icon('cloudOff')} Por transcribir</span>`;
@@ -34,9 +38,9 @@ export function noteCard(n, { selected = false, selecting = false, query = '', i
   <article class="card ${n.done ? 'done' : ''} ${selected ? 'selected' : ''} ${n.kind ? 'k-' + n.kind : ''}" data-id="${n.id}" role="button" tabindex="0" style="animation-delay:${Math.min(i, 8) * 30}ms"
     aria-label="${esc(n.title)}">
     <div class="card-top">
-      <button class="iconbtn check ${n.done ? 'on' : ''}" data-act="done" aria-label="${n.done ? 'Marcar como pendiente' : 'Marcar como realizada'}" aria-pressed="${n.done}">${icon(n.done ? 'checkCircle' : 'circle')}</button>
+      <button class="iconbtn check ${n.done ? 'on' : ''}" data-act="done" aria-label="${n.done ? 'Marcar como pendiente' : 'Marcar como realizada'}"${tip(n.done ? 'Marcar como pendiente' : 'Marcar como realizada')} aria-pressed="${n.done}">${icon(n.done ? 'checkCircle' : 'circle')}</button>
       <h3 class="card-title">${title}</h3>
-      <button class="iconbtn ${n.favorite ? 'on' : ''}" data-act="fav" aria-label="${n.favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}" aria-pressed="${n.favorite}">${icon(n.favorite ? 'star' : 'starO')}</button>
+      <button class="iconbtn ${n.favorite ? 'on' : ''}" data-act="fav" aria-label="${n.favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}"${tip(n.favorite ? 'Quitar de favoritos' : 'Añadir a favoritos')} aria-pressed="${n.favorite}">${icon(n.favorite ? 'star' : 'starO')}</button>
     </div>
     ${frag ? `<p class="card-text">${frag}</p>` : ''}
     <div class="card-meta">
@@ -60,11 +64,11 @@ export const emptyState = (ic, text, sub = '') =>
   `<div class="empty">${icon(ic)}<p>${esc(text)}</p>${sub ? `<p style="font:var(--t-body-m);margin-top:4px">${esc(sub)}</p>` : ''}</div>`;
 
 export const prioChips = (current, attr = 'data-prio') =>
-  PRIORITIES.map((p) => `<button class="chip p-${p.id}" ${attr}="${p.id}" aria-pressed="${current === p.id}"><i class="dot"></i>${p.label}</button>`).join('');
+  PRIORITIES.map((p) => `<button class="chip mi-press p-${p.id}" ${attr}="${p.id}" aria-pressed="${current === p.id}"><i class="dot"></i>${p.label}</button>`).join('');
 
 export const kindBadge = (id) => `<span class="kbadge k-${id}"><i class="dot"></i>${esc(kindLabel(id))}</span>`;
 export const kindChips = (current, attr = 'data-kind') =>
-  KINDS.map((k) => `<button class="chip kchip k-${k.id}" ${attr}="${k.id}" aria-pressed="${current === k.id}"><i class="dot"></i>${esc(k.label)}</button>`).join('');
+  KINDS.map((k) => `<button class="chip mi-press kchip k-${k.id}" ${attr}="${k.id}" aria-pressed="${current === k.id}"><i class="dot"></i>${esc(k.label)}</button>`).join('');
 
 // ---- Filtros desplegables: una fila de botones compactos; cada uno abre una lista (hoja inferior) ----
 export const FILTERS = {
@@ -85,9 +89,9 @@ export function filterBar(state, keys) {
       const v = state[k], on = isActive(k, v) || FILTERS[k].keep;
       const dot = k === 'kind' && (v === 'personal' || v === 'hospital') ? `<i class="dot k-${v}"></i>` : '';
       const text = on ? optLabel(k, v) : FILTERS[k].label;
-      return `<button class="fchip ${isActive(k, v) ? 'on' : ''}" data-filter="${k}" aria-haspopup="listbox" aria-label="${FILTERS[k].label}: ${esc(optLabel(k, v))}">${dot}<span>${esc(text)}</span>${icon('down')}</button>`;
+      return `<button class="fchip mi-press ${isActive(k, v) ? 'on' : ''}" data-filter="${k}" aria-haspopup="listbox" aria-label="${FILTERS[k].label}: ${esc(optLabel(k, v))}">${dot}<span>${esc(text)}</span>${icon('down')}</button>`;
     }).join('')}
-    ${any ? `<button class="fchip clear" data-filter-clear>${icon('close')}Limpiar</button>` : ''}
+    ${any ? `<button class="fchip mi-press clear" data-filter-clear>${icon('close')}Limpiar</button>` : ''}
   </div>`;
 }
 
